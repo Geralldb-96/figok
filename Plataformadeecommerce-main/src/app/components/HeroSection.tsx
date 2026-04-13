@@ -5,9 +5,9 @@ import { Button } from "./ui/button";
 export function HeroSection() {
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-secondary py-24 lg:py-32">
-      <div className="absolute inset-0 opacity-10">
+      <div className="absolute inset-0 opacity-18">
         <img
-          src="https://images.unsplash.com/photo-1762163516269-3c143e04175c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzZXJ2ZXIlMjBoYXJkd2FyZSUyMGRhdGElMjBjZW50ZXJ8ZW58MXx8fHwxNzc0ODE1NDI2fDA&ixlib=rb-4.1.0&q=80&w=1080"
+          src="https://i.pinimg.com/736x/1b/27/2b/1b272bbd63a32f4503847c62f65311d4.jpg"
           alt="Data Center"
           className="size-full object-cover"
         />
@@ -17,17 +17,16 @@ export function HeroSection() {
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="flex flex-col justify-center">
             <h1 className="mb-6 text-4xl lg:text-6xl font-bold text-white leading-tight">
-              Infraestructura Cloud de Nueva Generación
+              Tu Setup Soñado, a un Clic de Distancia
             </h1>
             <p className="mb-8 text-lg lg:text-xl text-white/90 leading-relaxed">
-              Soluciones empresariales de hardware y software diseñadas para escalar con tu negocio. 
-              Arquitectura basada en microservicios y contenedores.
+             "Explora una selección premium de tecnología respaldada por una infraestructura de microservicios ágil y segura."
             </p>
 
             <div className="flex flex-wrap gap-4">
               <Link to="/productos">
                 <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
-                  Ver Productos
+                  Explorar Catálogo
                   <ArrowRight className="ml-2 size-5" />
                 </Button>
               </Link>
@@ -41,15 +40,15 @@ export function HeroSection() {
             <div className="mt-12 grid grid-cols-3 gap-8">
               <div className="text-center">
                 <Server className="mx-auto mb-2 size-8 text-accent" />
-                <p className="text-sm text-white/80">99.9% Uptime</p>
+                <p className="text-sm text-white/80">Garantía Total</p>
               </div>
               <div className="text-center">
                 <Shield className="mx-auto mb-2 size-8 text-accent" />
-                <p className="text-sm text-white/80">Seguridad Enterprise</p>
+                <p className="text-sm text-white/80">Pagos Seguros</p>
               </div>
               <div className="text-center">
                 <Zap className="mx-auto mb-2 size-8 text-accent" />
-                <p className="text-sm text-white/80">Alto Rendimiento</p>
+                <p className="text-sm text-white/80">Envíos Rápidos</p>
               </div>
             </div>
           </div>
@@ -57,12 +56,12 @@ export function HeroSection() {
           <div className="relative hidden lg:block">
             <div className="grid grid-cols-2 gap-4">
               <img
-                src="https://images.unsplash.com/photo-1771575521518-cb727084a9bb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjB0ZWNobm9sb2d5JTIwZGV2aWNlcyUyMHByb2Zlc3Npb25hbHxlbnwxfHx8fDE3NzQ4MTU0Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080"
+                src="https://i.pinimg.com/736x/f5/c2/b7/f5c2b789ca3d6d1ea1b5d363d92c61d8.jpg"
                 alt="Modern Technology"
                 className="rounded-lg shadow-2xl"
               />
               <img
-                src="https://images.unsplash.com/photo-1770393698717-fbbebdeccd5d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxuZXR3b3JrJTIwcm91dGVyJTIwdGVjaG5vbG9neXxlbnwxfHx8fDE3NzQ3NjM0ODV8MA&ixlib=rb-4.1.0&q=80&w=1080"
+                src="https://i.pinimg.com/1200x/01/d1/b4/01d1b40354e5b2bec22361002678a0ce.jpg"
                 alt="Network Router"
                 className="rounded-lg shadow-2xl mt-8"
               />

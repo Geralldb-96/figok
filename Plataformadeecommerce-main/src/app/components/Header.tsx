@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { ShoppingCart, User, Server, LogOut, Shield } from "lucide-react";
+import { ShoppingCart, User, Server, LogOut } from "lucide-react";
 import { Button } from "./ui/button";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
@@ -16,7 +16,7 @@ import { Badge } from "./ui/badge";
 export function Header() {
   const location = useLocation();
   const { totalItems } = useCart();
-  const { user, logout, isAuthenticated, isAdmin } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
 
   const isActive = (path: string) => {
     return location.pathname === path;
@@ -26,11 +26,13 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border bg-white/95 backdrop-blur">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex h-16 items-center justify-between">
+          {/* Logo - TechCloud */}
           <Link to="/" className="flex items-center gap-2">
             <Server className="size-8 text-accent" />
             <span className="text-xl font-semibold text-primary">TechCloud</span>
           </Link>
 
+          {/* Navegación Principal con Inicio */}
           <nav className="hidden md:flex items-center gap-8">
             <Link
               to="/"
@@ -56,27 +58,10 @@ export function Header() {
             >
               Arquitectura
             </Link>
-            <Link
-              to="/dashboard"
-              className={`text-sm transition-colors hover:text-accent ${
-                isActive("/dashboard") ? "text-accent" : "text-foreground"
-              }`}
-            >
-              Dashboard
-            </Link>
-            {isAdmin && (
-              <Link
-                to="/admin"
-                className={`text-sm transition-colors hover:text-accent ${
-                  isActive("/admin") ? "text-accent" : "text-foreground"
-                }`}
-              >
-                Admin
-              </Link>
-            )}
           </nav>
 
           <div className="flex items-center gap-2">
+            {/* Carrito */}
             <Link to="/carrito">
               <Button variant="ghost" size="icon" className="relative">
                 <ShoppingCart className="size-5" />
@@ -88,11 +73,12 @@ export function Header() {
               </Button>
             </Link>
 
+            {/* Usuario */}
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon">
-                    {isAdmin ? <Shield className="size-5" /> : <User className="size-5" />}
+                    <User className="size-5" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -102,21 +88,6 @@ export function Header() {
                       <p className="text-xs text-muted-foreground">{user?.email}</p>
                     </div>
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {isAdmin && (
-                    <DropdownMenuItem asChild>
-                      <Link to="/admin" className="cursor-pointer">
-                        <Shield className="mr-2 size-4" />
-                        Panel Admin
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem asChild>
-                    <Link to="/dashboard" className="cursor-pointer">
-                      <User className="mr-2 size-4" />
-                      Mi Dashboard
-                    </Link>
-                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive">
                     <LogOut className="mr-2 size-4" />
