@@ -88,7 +88,7 @@ export function ProductCatalog() {
     let categoriesData = [];
 
     try {
-      const categoriesResponse = await fetch("http://localhost:3001/api/categorias");
+      const categoriesResponse = await fetch("http://localhost:3003/api/categorias");
       if (categoriesResponse.ok) {
         categoriesData = await categoriesResponse.json();
       }
