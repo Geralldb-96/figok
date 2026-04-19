@@ -1,9 +1,32 @@
-import { ShoppingCart, Star } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ShoppingCart, Star, Eye } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { useCart } from "../context/CartContext";
 import { toast } from "sonner";
+import { useNavigate } from "react-router";
+
+
+interface ProductoBackend {
+  id_producto: number;
+  nombre: string;
+  descripcion: string;
+  precio: string;
+  stock: number;
+  marca: string;
+  imagen_url: string;
+  estado: string;
+  fecha_creacion?: string;
+  id_categoria: number;
+  categoria: string;
+}
+
+interface CategoriaBackend {
+  id_categoria: number;
+  nombre: string;
+  descripcion?: string;
+}
 
 interface Product {
   id: number;
@@ -13,75 +36,26 @@ interface Product {
   rating: number;
   image: string;
   specs: string[];
+  description: string;
+  stock: number;
 }
 
 const formatToCOP = (value: number) => {
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
     minimumFractionDigits: 0,
   }).format(value);
 };
 
-const products: Product[] = [
-  {
-    id: 1,
-    name: "Monitor Gamer 27\" Curvo 165Hz",
-    category: "Monitores",
-    price: 1250000,
-    rating: 4.8,
-    image: "https://i.pinimg.com/736x/f1/97/50/f197500a2cd601c09e937e0f0136a938.jpg",
-    specs: ["Resolución QHD", "1ms de respuesta", "Panel VA"],
-  },
-  {
-    id: 2,
-    name: "Teclado Mecánico RGB Switch Blue",
-    category: "Teclados",
-    price: 350000,
-    rating: 4.9,
-    image: "https://i.pinimg.com/736x/c6/9f/30/c69f303ab03ce42bcfa45f379db761cd.jpg",
-    specs: ["Layout en Español", "Teclas Anti-ghosting", "Cable trenzado"],
-  },
-  {
-    id: 3,
-    name: "Mouse Gamer Inalámbrico Pro",
-    category: "Mouses",
-    price: 280000,
-    rating: 4.7,
-    image: "https://i.pinimg.com/1200x/38/5f/34/385f34711d8931515acb17274e6641c1.jpg",
-    specs: ["26.000 DPI", "Batería de 80h", "Sensor Óptico"],
-  },
-  {
-    id: 4,
-    name: "Memoria RAM 16GB DDR4 3200MHz",
-    category: "Memorias",
-    price: 220000,
-    rating: 4.9,
-    image: "https://images.unsplash.com/photo-1562976540-1502c2145186?q=80&w=1080&auto=format&fit=crop",
-    specs: ["Disipador de calor", "Latencia CL16", "Dual Channel ready"],
-  },
-  {
-    id: 5,
-    name: "Lámpara de Escritorio Inteligente RGB",
-    category: "Smart Home",
-    price: 320000,
-    rating: 5.0,
-    image: "https://i.pinimg.com/1200x/88/92/d8/8892d8553c005979d9889b13c5597d2d.jpg",
-    specs: ["Control por App y Voz", "16 Millones de colores", "Modo lectura descanso0"],
-  },
-  {
-    id: 6,
-    name: "Cerradura Biométrica con Wi-Fi",
-    category: "Seguridad",
-    price: 850000,
-    rating: 4.6,
-    image: "https://eifox.com/cdn/shop/files/2000x2000portada.jpg?v=1769026938&width=990",
-    specs: ["Huella dactilar", "Código numérico", "Registro de apertura"],
-  },
-];
-
 export function ProductCatalog() {
   const { addToCart } = useCart();
+  const navigate = useNavigate();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<CategoriaBackend[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("Todas");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const handleAddToCart = (product: Product) => {
     addToCart({
@@ -94,76 +68,205 @@ export function ProductCatalog() {
     toast.success(`${product.name} agregado al carrito`);
   };
 
+  const handleViewDetail = (product: Product) => {
+  navigate(`/productos/${product.id}`);
+};
+
+  useEffect(() => {
+    const fetchData = async () => {
+  try {
+    // Productos SIEMPRE deben cargar
+    const productsResponse = await fetch("http://localhost:3002/api/productos");
+
+    if (!productsResponse.ok) {
+      throw new Error("No se pudieron obtener los productos");
+    }
+
+    const productsData = await productsResponse.json();
+
+    // Categorías intentamos cargarlas, pero no rompemos todo si fallan
+    let categoriesData = [];
+
+    try {
+      const categoriesResponse = await fetch("http://localhost:3001/api/categorias");
+      if (categoriesResponse.ok) {
+        categoriesData = await categoriesResponse.json();
+      }
+    } catch (err) {
+      console.warn("No se pudieron cargar las categorías, continuando...");
+    }
+
+    // Mapear productos
+    const mappedProducts = productsData.map((producto: any) => ({
+      id: producto.id_producto,
+      name: producto.nombre,
+      category: producto.categoria,
+      price: Number(producto.precio),
+      rating: 4.8,
+      image: producto.imagen_url || "/Imagenes/asus_vivobook.png",
+      specs: [
+        producto.marca ? `Marca: ${producto.marca}` : "Marca no disponible",
+        `Stock: ${producto.stock}`,
+        producto.descripcion || "Producto tecnológico",
+      ],
+    }));
+
+    setProducts(mappedProducts);
+    setCategories(categoriesData);
+
+  } catch (err) {
+    setError("No se pudieron cargar los productos");
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+    fetchData();
+  }, []);
+
+  const filteredProducts = useMemo(() => {
+    if (selectedCategory === "Todas") {
+      return products;
+    }
+    return products.filter((product) => product.category === selectedCategory);
+  }, [products, selectedCategory]);
+
+  if (loading) {
+    return (
+      <section className="bg-background py-16 lg:py-24">
+        <div className="container mx-auto px-4 text-center lg:px-8">
+          <h2 className="text-2xl font-bold text-primary">Cargando productos...</h2>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="bg-background py-16 lg:py-24">
+        <div className="container mx-auto px-4 text-center lg:px-8">
+          <h2 className="text-2xl font-bold text-red-500">{error}</h2>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section className="py-16 lg:py-24 bg-background">
+    <section className="bg-background py-16 lg:py-24">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="mb-12 text-center">
-          <h2 className="mb-4 text-3xl lg:text-5xl font-bold text-primary">
+          <h2 className="mb-4 text-3xl font-bold text-primary lg:text-5xl">
             Catálogo de Tecnología
           </h2>
           <p className="mx-auto max-w-3xl text-lg text-muted-foreground">
-            Encuentra lo último en periféricos y gadgets para tu setup y hogar inteligente con la mejor garantía.
+            Encuentra lo último en periféricos, computadores y gadgets para tu setup.
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <Card key={product.id} className="group overflow-hidden border-border bg-white shadow-sm hover:shadow-xl transition-all">
-              <div className="relative aspect-video overflow-hidden bg-muted">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="size-full object-cover transition-transform duration-300 group-hover:scale-110"
-                />
-                <Badge className="absolute top-3 right-3 bg-accent text-white">
-                  {product.category}
-                </Badge>
-              </div>
+        <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
+          <Button
+            variant={selectedCategory === "Todas" ? "default" : "outline"}
+            className={selectedCategory === "Todas" ? "bg-accent hover:bg-accent/90" : ""}
+            onClick={() => setSelectedCategory("Todas")}
+          >
+            Todas
+          </Button>
 
-              <CardContent className="p-6">
-                <h3 className="mb-2 text-xl font-semibold text-primary">
-                  {product.name}
-                </h3>
-
-                <div className="mb-3 flex items-center gap-1">
-                  <Star className="size-4 fill-accent text-accent" />
-                  <span className="text-sm font-medium text-foreground">{product.rating}</span>
-                  {/* Cambio: de "reviews" a "reseñas" */}
-                  <span className="text-sm text-muted-foreground">(250+ reseñas)</span>
-                </div>
-
-                <ul className="mb-4 space-y-1">
-                  {product.specs.map((spec, index) => (
-                    <li key={index} className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <span className="text-accent">•</span>
-                      {spec}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="text-2xl font-bold text-primary">
-                  {/* Cambio: Formato de moneda colombiana */}
-                  {new Intl.NumberFormat('es-CO', {
-                    style: 'currency',
-                    currency: 'COP',
-                    minimumFractionDigits: 0,
-                  }).format(product.price)}
-                </div>
-              </CardContent>
-
-              <CardFooter className="p-6 pt-0">
-                <Button 
-                  className="w-full bg-accent hover:bg-accent/90"
-                  onClick={() => handleAddToCart(product)}
-                >
-                  <ShoppingCart className="mr-2 size-4" />
-                  Agregar al Carrito
-                </Button>
-              </CardFooter>
-            </Card>
+          {categories.map((category) => (
+            <Button
+              key={category.id_categoria}
+              variant={selectedCategory === category.nombre ? "default" : "outline"}
+              className={selectedCategory === category.nombre ? "bg-accent hover:bg-accent/90" : ""}
+              onClick={() => setSelectedCategory(category.nombre)}
+            >
+              {category.nombre}
+            </Button>
           ))}
         </div>
+
+        {filteredProducts.length === 0 ? (
+          <div className="text-center">
+            <p className="text-lg text-muted-foreground">
+              No hay productos para esta categoría.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredProducts.map((product) => (
+              <Card
+                key={product.id}
+                className="group overflow-hidden border-border bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl"
+              >
+                <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-white">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-110"
+                  />
+
+                  <div className="absolute inset-0 bg-black/0 transition-all duration-300 group-hover:bg-black/10" />
+
+                  <Badge className="absolute right-3 top-3 bg-accent text-white">
+                    {product.category}
+                  </Badge>
+
+                  <Button
+                    size="sm"
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 shadow-lg transition-all duration-300 group-hover:opacity-100 bg-white text-primary hover:bg-white/90"
+                    onClick={() => handleViewDetail(product)}
+                  >
+                    <Eye className="mr-2 size-4" />
+                    Ver detalle
+                  </Button>
+                </div>
+
+                <CardContent className="p-6">
+                  <h3 className="mb-2 text-xl font-semibold text-primary transition-colors group-hover:text-accent">
+                    {product.name}
+                  </h3>
+
+                  <div className="mb-3 flex items-center gap-1">
+                    <Star className="size-4 fill-accent text-accent" />
+                    <span className="text-sm font-medium text-foreground">
+                      {product.rating}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      (250+ reseñas)
+                    </span>
+                  </div>
+
+                  <ul className="mb-4 space-y-1">
+                    {product.specs.map((spec, index) => (
+                      <li
+                        key={index}
+                        className="flex items-center gap-2 text-sm text-muted-foreground"
+                      >
+                        <span className="text-accent">•</span>
+                        {spec}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="text-2xl font-bold text-primary">
+                    {formatToCOP(product.price)}
+                  </div>
+                </CardContent>
+
+                <CardFooter className="p-6 pt-0">
+                  <Button
+                    className="w-full bg-accent transition-all duration-300 hover:scale-105 hover:bg-accent/90 active:scale-95"
+                    onClick={() => handleAddToCart(product)}
+                  >
+                    <ShoppingCart className="mr-2 size-4" />
+                    Agregar al Carrito
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </section>
-);
+  );
 }
