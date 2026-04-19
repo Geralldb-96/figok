@@ -11,14 +11,22 @@ interface Usuario {
   fecha_creacion?: string;
 }
 
+interface LoginResponse {
+  success: boolean;
+  message?: string;
+  user?: Usuario;
+}
+
 interface AuthContextType {
   user: Usuario | null;
   isAuthenticated: boolean;
-  login: (userData: Usuario) => void;
+  login: (email: string, password: string) => Promise<LoginResponse>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const API_URL = "http://localhost:3004/api/usuarios";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Usuario | null>(() => {
@@ -34,8 +42,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user]);
 
-  const login = (userData: Usuario) => {
-    setUser(userData);
+  const login = async (email: string, password: string): Promise<LoginResponse> => {
+    try {
+      const response = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          correo: email,
+          contrasena: password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          message: data?.error || "Credenciales incorrectas",
+        };
+      }
+
+      if (!data?.usuario) {
+        return {
+          success: false,
+          message: "Respuesta inválida del servidor",
+        };
+      }
+
+      setUser(data.usuario);
+
+      return {
+        success: true,
+        user: data.usuario,
+      };
+    } catch (error) {
+      console.error("Error en login:", error);
+
+      return {
+        success: false,
+        message: "Error al conectar con el servidor",
+      };
+    }
   };
 
   const logout = () => {
@@ -61,7 +110,7 @@ export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error("useAuth must be used within AuthProvider");
+    throw new Error("useAuth debe usarse dentro de AuthProvider");
   }
 
   return context;

@@ -8,9 +8,11 @@ services:
       POSTGRES_PASSWORD: postgres123
       POSTGRES_DB: ecommerce_db
     ports:
-        - "5433:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/1-init.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql
 
 volumes:
   postgres_data:
