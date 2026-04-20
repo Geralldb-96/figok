@@ -8,11 +8,102 @@ services:
       POSTGRES_PASSWORD: postgres123
       POSTGRES_DB: ecommerce_db
     ports:
-      - "5433:5432"
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/1-init.sql
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql
+      - ./database:/docker-entrypoint-initdb.d
+
+  products-service:
+    build:
+      context: ./services/products-service
+      dockerfile: Dockerfile
+    container_name: products_service
+    restart: always
+    ports:
+      - "3002:3002"
+    env_file:
+      - ./services/products-service/.env
+    environment:
+      NODE_ENV: development
+    depends_on:
+      - postgres
+    volumes:
+      - ./services/products-service:/app
+      - products_node_modules:/app/node_modules
+    command:
+      - sh
+      - -c
+      - npm install --include=dev && npm run dev
+
+  categories-service:
+    build:
+      context: ./services/categories-service
+      dockerfile: Dockerfile
+    container_name: categories_service
+    restart: always
+    ports:
+      - "3003:3003"
+    env_file:
+      - ./services/categories-service/.env
+    environment:
+      NODE_ENV: development
+    depends_on:
+      - postgres
+    volumes:
+      - ./services/categories-service:/app
+      - categories_node_modules:/app/node_modules
+    command:
+      - sh
+      - -c
+      - npm install --include=dev && npm run dev
+
+  users-service:
+    build:
+      context: ./services/users-service
+      dockerfile: Dockerfile
+    container_name: users_service
+    restart: always
+    ports:
+      - "3004:3004"
+    env_file:
+      - ./services/users-service/.env
+    environment:
+      NODE_ENV: development
+    depends_on:
+      - postgres
+    volumes:
+      - ./services/users-service:/app
+      - users_node_modules:/app/node_modules
+    command:
+      - sh
+      - -c
+      - npm install --include=dev && npm run dev
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ecommerce_frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    environment:
+      NODE_ENV: development
+    depends_on:
+      - products-service
+      - categories-service
+      - users-service
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    command:
+      - sh
+      - -c
+      - npm install --include=dev && npm run dev -- --host 0.0.0.0
 
 volumes:
   postgres_data:
+  users_node_modules:
+  products_node_modules:
+  categories_node_modules:
+  frontend_node_modules:
