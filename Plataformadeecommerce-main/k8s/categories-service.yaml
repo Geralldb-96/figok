@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: categories-config
+  namespace: ecommerce
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: ecommerce_db
+  NODE_ENV: development
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: categories-secret
+  namespace: ecommerce
+type: Opaque
+stringData:
+  DB_USER: postgres
+  DB_PASSWORD: postgres123
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: categories-service
+  namespace: ecommerce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: categories-service
+  template:
+    metadata:
+      labels:
+        app: categories-service
+    spec:
+      containers:
+        - name: categories-service
+          image: plataformadeecommerce-main-categories-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3003
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: categories-config
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: categories-config
+                  key: DB_PORT
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: categories-config
+                  key: DB_NAME
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: categories-config
+                  key: NODE_ENV
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: categories-secret
+                  key: DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: categories-secret
+                  key: DB_PASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: categories-service
+  namespace: ecommerce
+spec:
+  selector:
+    app: categories-service
+  ports:
+    - port: 3003
+      targetPort: 3003
+  type: ClusterIP

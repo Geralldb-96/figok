@@ -76,7 +76,7 @@ export function ProductCatalog() {
     const fetchData = async () => {
   try {
     // Productos SIEMPRE deben cargar
-    const productsResponse = await fetch("http://localhost:3002/api/productos");
+    const productsResponse = await fetch("/api/productos");
 
     if (!productsResponse.ok) {
       throw new Error("No se pudieron obtener los productos");
@@ -88,7 +88,7 @@ export function ProductCatalog() {
     let categoriesData = [];
 
     try {
-      const categoriesResponse = await fetch("http://localhost:3003/api/categorias");
+      const categoriesResponse = await fetch("/api/categorias");
       if (categoriesResponse.ok) {
         categoriesData = await categoriesResponse.json();
       }
